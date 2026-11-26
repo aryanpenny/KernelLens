@@ -4,7 +4,7 @@ void vectadd_ref(int n, const float* a, const float* b, float* c){
     }
 }
 void reduce_ref (int n, const float* a, double* result){
-  float sum = 0.0f;
+  float red = 0.0f;
   for(int i=0;i<n;i++){
     red = red + a[i];
   }
