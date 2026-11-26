@@ -8,7 +8,7 @@ void reduce_ref (int n, const float* a, double* result){
   for(int i=0;i<n;i++){
     red = red + a[i];
   }
-  *result = sum;
+  *result = red;
 }
 void matmul_ref (int n, const float* A, const float* B, float* C){
     for (int i = 0; i < n; i++) {
