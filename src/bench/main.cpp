@@ -39,7 +39,7 @@ int main() {
      
         Stats s = compute_stats(times);
         print_csv_header();
-        print_csv_row("vectadd",".O2", n, 20, s);
+        print_csv_row("vectadd",KERNEL_FLAGS_STR, n, 20, s);
      
     return 0;
 }   
