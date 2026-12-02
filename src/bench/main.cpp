@@ -4,6 +4,7 @@
 #include <cstdio>
 #include "../kernels/kernels.h"
 #include "do_not_optimize.h"
+#include "harness.h"
 
 int main() {
     // --- input setup (same idea as check.cpp) ---
@@ -34,6 +35,9 @@ int main() {
          double ns = std::chrono::duration<double, std::nano>(stop - start).count();
          times.push_back(ns);
          printf("%.0f ns\n", ns);
+         Stats s = compute_stats(times);
+         print_csv_header();
+         print_csv_row("vectadd",".02", n, 20, s);
     }
    
 
