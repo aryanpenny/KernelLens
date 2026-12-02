@@ -34,12 +34,12 @@ int main() {
          auto stop = std::chrono::steady_clock::now();
          double ns = std::chrono::duration<double, std::nano>(stop - start).count();
          times.push_back(ns);
-         printf("%.0f ns\n", ns);
-         Stats s = compute_stats(times);
-         print_csv_header();
-         print_csv_row("vectadd",".02", n, 20, s);
-    }
-   
-
+         
+    }  
+     
+        Stats s = compute_stats(times);
+        print_csv_header();
+        print_csv_row("vectadd",".O2", n, 20, s);
+     
     return 0;
 }   
