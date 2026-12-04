@@ -32,8 +32,18 @@ target_link_libraries(check PRIVATE kernels)
 
 # Benchmark: harness at fixed -O2, linked to the kernels.
 # KERNEL_FLAGS_STR lets main.cpp write the real kernel flags into the CSV.
-add_executable(bench src/bench/main.cpp)
+add_executable(bench src/bench/main.cpp src/verify/reference.cpp)
 target_compile_options(bench PRIVATE -O2 -Wall)
 target_compile_definitions(bench PRIVATE KERNEL_FLAGS_STR="${KERNEL_FLAGS}")
 target_link_libraries(bench PRIVATE kernels)
+
+# Harness self-test: the same main.cpp, but linked to a vectadd that does nothing.
+# Expected result: "vectadd: FAIL, not timing" and no CSV line.
+add_executable(bench_broken
+  src/bench/main.cpp
+  src/verify/reference.cpp
+  src/bench/broken_vectadd.cpp
+)
+target_compile_options(bench_broken PRIVATE -O2 -Wall)
+target_compile_definitions(bench_broken PRIVATE KERNEL_FLAGS_STR="broken")
  

@@ -2,9 +2,11 @@
 #include <random>
 #include <chrono>
 #include <cstdio>
+#include <cmath>
 #include "../kernels/kernels.h"
 #include "do_not_optimize.h"
 #include "harness.h"
+void vectadd_ref(int n, const float* a, const float* b, float* c);
 
 int main() {
     // --- input setup (same idea as check.cpp) ---
@@ -25,7 +27,20 @@ int main() {
         vectadd(n, a.data(), b.data(), c.data());
     }
 
-   
+   std::vector<float> c_ref(n);
+    vectadd_ref(n, a.data(), b.data(), c_ref.data());
+
+   bool pass = true;
+   const float tol = 1e-4f;
+        for(int i=0;i<n;i++){
+            if(std::fabs(c[i]-c_ref[i]) > tol){
+                pass = false;
+                break;
+            }
+        }
+
+        if (!pass) { std::fprintf(stderr, "vectadd: FAIL, not timing\n"); return 1; }
+    
 
     for (int i = 0; i < 20; i++) {
          auto start = std::chrono::steady_clock::now();
