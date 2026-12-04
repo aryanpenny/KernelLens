@@ -43,6 +43,8 @@ add_executable(bench_broken
   src/bench/main.cpp
   src/verify/reference.cpp
   src/bench/broken_vectadd.cpp
+  src/kernels/reduce.cpp   # real reduce and matmul: only vectadd is broken
+  src/kernels/matmul.cpp
 )
 target_compile_options(bench_broken PRIVATE -O2 -Wall)
 target_compile_definitions(bench_broken PRIVATE KERNEL_FLAGS_STR="broken")
