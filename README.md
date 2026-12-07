@@ -119,3 +119,4 @@ but not ones that need bit-for-bit identical results.
 - Deeper IR analysis: instruction counts per level, `restrict` and aliasing.
 - Plots of time and speedup.
 - Why `matmul` is not vectorized even with `-ffast-math` (strided access to `B`).
+# Kernlens
