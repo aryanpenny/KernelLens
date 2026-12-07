@@ -74,16 +74,45 @@ Median time per run, in milliseconds (from `./build/bench`):
 | `-O1` | 0.56 | 0.96 | 14.24 |
 | `-O2` | 0.40 | 0.96 | 13.37 |
 | `-O3` | 0.36 | 0.93 | 13.07 |
-| `-O2 -ffast-math` | 0.52| 0.12|1.04 |
+| `-O2 -ffast-math` | 0.52| 0.12|11.4 |
 
 ## Finding: the float sum does not vectorize without `-ffast-math`
 
-<!-- TODO (Aryan): write this section in your own words.
-     1. What you expected
-     2. What the compiler did (remark from results/remarks/reduce_O2.txt)
-     3. Why: the float ordering example
-     4. What -ffast-math changed (IR + timing)
-     5. The trade-off -->
+**Expectation.** I expected `reduce` to be vectorized like `vectadd`, since
+both are simple loops over an array.
+
+**What happened.** At `-O2`, `vectadd` was vectorized (8 `<4 x float>`
+operations in its IR), but `reduce` was not (0). The compiler's report
+(`results/remarks/reduce_O2.txt`) explains why:
+
+```
+remark: loop not vectorized: cannot prove it is safe to reorder
+floating-point operations; ... or by providing the compiler option '-ffast-math'.
+```
+
+**Why.** To vectorize a sum, the compiler would keep 4 separate running totals
+and add them together at the end. That adds the same numbers in a different
+order. With floats, the order can change the result, because floats keep only
+about 7 digits and small values get rounded away:
+
+```
+16777216 + 1 + 1   = 16777216    (each +1 is rounded away)
+16777216 + (1 + 1) = 16777218
+```
+
+The compiler is not allowed to change a program's result, so it keeps the
+one-at-a-time loop.
+
+**With `-ffast-math`.** This flag allows the compiler to reorder float
+operations. `reduce` is then vectorized (9 `<4 x float>` operations), and its
+median time drops from **0.96 ms to 0.12 ms, about 8× faster**.
+
+**Trade-off.** The fast-math result differs in the last digits. Compared with a
+`double` reference, it was not always less accurate (for 10 million elements it
+was closer), but it is different and not exactly reproducible across flags.
+`-ffast-math` also lets the compiler assume values are never NaN or infinity,
+which can break code that checks for them. It suits workloads like graphics,
+but not ones that need bit-for-bit identical results.
 
 ## Next steps
 
